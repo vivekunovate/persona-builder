@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel DNA</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #06080e;
+  --panel-l:  #0b0f1a;
+  --panel-r:  #080b14;
+  --gold:     #d4a843;
+  --gold-lt:  #f0c96a;
+  --gold-dim: rgba(212,168,67,.1);
+  --gold-bdr: rgba(212,168,67,.22);
+  --warm:     #ede8dc;
+  --muted:    rgba(237,232,220,.38);
+  --muted2:   rgba(237,232,220,.12);
+  --green:    #52c98a;
+  --divider:  rgba(237,232,220,.07);
+}
+
+html, body { height: 100%; background: var(--bg); color: var(--warm); font-family: 'Outfit', sans-serif; overflow: hidden; }
+
+body::after {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .028;
+}
+
+/* ─── INTRO ─── */
+#intro {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: var(--bg); padding: 40px;
+  transition: opacity .7s ease, transform .7s ease;
+}
+#intro.out { opacity: 0; transform: scale(1.03); pointer-events: none; }
+
+.i-eye { font-size: 10px; font-weight: 500; letter-spacing: 5px; text-transform: uppercase; color: var(--gold); margin-bottom: 24px; animation: fu .8s ease .15s both; }
+.i-h1 { font-family: 'Playfair Display', serif; font-size: clamp(52px, 8vw, 100px); font-weight: 400; line-height: 1.0; text-align: center; margin-bottom: 20px; animation: fu .8s ease .3s both; }
+.i-h1 em { font-style: italic; color: var(--gold); }
+.i-p { font-size: 15px; font-weight: 300; color: var(--muted); max-width: 420px; text-align: center; line-height: 1.8; margin-bottom: 52px; animation: fu .8s ease .45s both; }
+.i-hint { font-size: 11px; color: var(--muted2); margin-top: 14px; letter-spacing: 1px; animation: fu .8s ease .75s both; }
+.i-hint b { color: var(--gold); font-weight: 500; }
+
+.cta { position: relative; overflow: hidden; background: transparent; border: 1px solid var(--gold); color: var(--gold); font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; padding: 18px 56px; cursor: pointer; transition: color .32s ease; animation: fu .8s ease .6s both; }
+.cta::before { content:''; position:absolute; inset:0; background: var(--gold); transform: translateX(-101%); transition: transform .32s ease; z-index: 0; }
+.cta:hover::before { transform: translateX(0); }
+.cta:hover { color: var(--bg); }
+.cta span { position: relative; z-index: 1; }
+
+/* ─── MAIN SPLIT ─── */
+#main { display: flex; height: 100vh; opacity: 0; pointer-events: none; transition: opacity .6s ease .1s; }
+#main.visible { opacity: 1; pointer-events: all; }
+
+/* ─── LEFT RAIL ─── */
+#rail {
+  width: 340px; flex-shrink: 0;
+  background: var(--panel-l);
+  border-right: 1px solid var(--divider);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+.rail-brand { padding: 32px 32px 24px; border-bottom: 1px solid var(--divider); flex-shrink: 0; }
+.rail-brand-eye { font-size: 9px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+.rail-brand-name { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 400; }
+.rail-brand-name em { font-style: italic; color: var(--gold); }
+
+/* progress header in rail */
+.rail-progress { padding: 16px 32px; border-bottom: 1px solid var(--divider); flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; }
+.rp-label { font-size: 9px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--muted2); }
+.rp-count { font-size: 11px; font-weight: 600; color: var(--gold); }
+.rp-bar { height: 2px; background: var(--muted2); border-radius: 2px; margin: 8px 32px 0; flex-shrink: 0; }
+.rp-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: width .5s cubic-bezier(.4,0,.2,1); width: 0%; }
+
+/* category groups */
+.categories { flex: 1; overflow-y: auto; padding: 8px 0 20px; }
+.categories::-webkit-scrollbar { width: 4px; }
+.categories::-webkit-scrollbar-track { background: transparent; }
+.categories::-webkit-scrollbar-thumb { background: var(--muted2); border-radius: 2px; }
+
+.cat-group { margin-bottom: 4px; }
+.cat-header {
+  padding: 14px 32px 10px;
+  display: flex; align-items: center; gap: 10px;
+}
+.cat-header-icon { font-size: 14px; opacity: .85; }
+.cat-header-label { font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--warm); opacity: .75; }
+.cat-header-done { font-size: 9px; color: var(--green); margin-left: auto; font-weight: 600; letter-spacing: 1px; display: none; }
+.cat-group.cat-complete .cat-header-done { display: block; }
+
+.station {
+  position: relative;
+  padding: 14px 32px 14px 44px;
+  cursor: pointer;
+  display: flex; align-items: flex-start; gap: 14px;
+  transition: background .25s ease;
+  border-left: 2px solid transparent;
+}
+.station:hover:not(.answered) { background: rgba(255,255,255,.025); }
+.station.active { background: rgba(212,168,67,.05); border-left-color: var(--gold); }
+.station.answered { cursor: default; }
+
+.st-dot {
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; margin-top: 1px;
+  border: 1px solid var(--muted2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 500; color: var(--muted);
+  background: var(--panel-l);
+  transition: all .35s ease; z-index: 1; position: relative;
+}
+.station.active .st-dot { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); box-shadow: 0 0 0 3px rgba(212,168,67,.08), 0 0 14px rgba(212,168,67,.2); }
+.station.answered .st-dot { border-color: var(--green); color: var(--green); background: rgba(82,201,138,.1); font-size: 12px; }
+
+.st-text { flex: 1; min-width: 0; }
+.st-num { font-size: 8px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: rgba(237,232,220,.45); margin-bottom: 3px; transition: color .3s ease; }
+.station.active .st-num { color: var(--gold); }
+.station.answered .st-num { color: var(--green); }
+.st-label { font-size: 13px; line-height: 1.4; color: rgba(237,232,220,.7); transition: color .3s ease; }
+.station.active .st-label, .station.answered .st-label { color: var(--warm); }
+
+.st-chip { display: none; align-items: center; gap: 5px; margin-top: 6px; padding: 4px 8px 4px 6px; background: rgba(82,201,138,.08); border: 1px solid rgba(82,201,138,.2); border-radius: 20px; font-size: 10px; color: var(--green); max-width: 100%; overflow: hidden; }
+.st-chip.show { display: flex; }
+.st-chip-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+
+/* ─── RIGHT PANEL ─── */
+#panel { flex: 1; background: var(--panel-r); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+
+#panel::before { content:''; position:absolute; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(212,168,67,.06) 0%, transparent 70%); top: -200px; right: -200px; pointer-events: none; transition: opacity .5s ease; }
+
+.panel-top { display: flex; align-items: center; justify-content: space-between; padding: 28px 52px 0; flex-shrink: 0; }
+.panel-top-q { font-size: 10px; font-weight: 600; letter-spacing: 3.5px; text-transform: uppercase; color: var(--gold); }
+.panel-top-prog { display: flex; align-items: center; gap: 10px; }
+.prog-text { font-size: 10px; color: var(--muted2); font-weight: 500; letter-spacing: 1px; }
+.prog-bar-wrap { width: 80px; height: 3px; background: var(--muted2); border-radius: 3px; overflow: hidden; }
+.prog-bar-fill { height: 100%; background: var(--gold); border-radius: 3px; transition: width .5s ease; width: 0%; box-shadow: 0 0 6px rgba(212,168,67,.4); }
+
+.panel-question { padding: 32px 52px 10px; flex-shrink: 0; min-height: 160px; display: flex; flex-direction: column; justify-content: center; }
+.pq-cat { font-size: 10px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted2); margin-bottom: 6px; opacity: 0; transform: translateY(6px); transition: opacity .3s ease, transform .3s ease; }
+.pq-cat.in { opacity: 1; transform: translateY(0); }
+.pq-label { font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--muted2); margin-bottom: 10px; opacity: 0; transform: translateY(8px); transition: opacity .4s ease .05s, transform .4s ease .05s; }
+.pq-label.in { opacity: 1; transform: translateY(0); }
+.pq-title { font-family: 'Playfair Display', serif; font-size: clamp(22px, 2.6vw, 34px); font-weight: 400; line-height: 1.3; opacity: 0; transform: translateY(12px); transition: opacity .4s ease .1s, transform .4s ease .1s; margin: 0; }
+.pq-title em { font-style: italic; color: var(--gold); }
+.pq-title.in { opacity: 1; transform: translateY(0); }
+
+/* options */
+.options-zone {
+  flex: 1; display: flex; align-items: stretch; justify-content: center; gap: 20px;
+  padding: 40px 52px 80px; max-width: 1200px; margin: 0 auto; overflow: hidden;
+}
+
+.opt {
+  flex: 1; max-width: 320px; height: 220px; background: rgba(255,255,255,.025);
+  border: 1px solid rgba(255,255,255,.07); border-radius: 16px;
+  padding: 24px 22px 20px; cursor: pointer; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 10px; justify-content: center;
+  opacity: 0; transform: translateY(28px) scale(.97);
+  transition: opacity .45s cubic-bezier(.2,0,.2,1), transform .45s cubic-bezier(.2,0,.2,1), border-color .25s ease, background .25s ease, box-shadow .25s ease;
+  backface-visibility: hidden; will-change: transform, opacity;
+  contain: layout paint;
+}
+.opt.in { opacity: 1; transform: translateY(0) scale(1); }
+.opt:nth-child(1) { transition-delay: .06s; }
+.opt:nth-child(2) { transition-delay: .14s; }
+.opt:nth-child(3) { transition-delay: .22s; }
+.opt-shine { position: absolute; inset: 0; border-radius: 16px; background: linear-gradient(135deg, rgba(212,168,67,.07) 0%, transparent 55%); opacity: 0; transition: opacity .3s ease; }
+.opt:hover { border-color: rgba(212,168,67,.4); transform: translateY(-5px) scale(1.01); box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+.opt:hover .opt-shine { opacity: 1; }
+.opt-icon { font-size: 24px; }
+.opt-body { flex: 1; }
+.opt-title { font-family: 'Playfair Display', serif; font-size: 15px; line-height: 1.4; color: var(--warm); margin-bottom: 4px; }
+.opt-tag { font-size: 8px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); opacity: .55; }
+.opt-arrow { position: absolute; bottom: 14px; right: 14px; font-size: 12px; color: var(--gold); opacity: 0; transform: translate(-4px, 4px); transition: opacity .25s ease, transform .25s ease; }
+.opt:hover .opt-arrow { opacity: 1; transform: translate(0, 0); }
+.opt.picked { border-color: var(--gold); background: rgba(212,168,67,.07); box-shadow: 0 0 0 1px var(--gold), 0 0 50px rgba(212,168,67,.12); transform: translateY(-5px) scale(1.02); }
+.opt.picked .opt-shine { opacity: 1; }
+.opt.fade { opacity: .15; transform: scale(.95); pointer-events: none; }
+
+/* ─── QUESTION HUB ─── */
+#qHub {
+  position: absolute; inset: 0; z-index: 20;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--panel-r); opacity: 0; pointer-events: none; transition: all .6s ease;
+  padding: 40px; transform: scale(1.02);
+}
+#qHub.visible { opacity: 1; pointer-events: all; transform: scale(1); }
+
+.qh-eye { font-size: 9px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+.qh-title { font-family: 'Playfair Display', serif; font-size: 32px; color: var(--warm); margin-bottom: 40px; text-align: center; }
+.qh-grid {
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto;
+  gap: 20px 32px; width: 100%; max-width: 900px; justify-items: center;
+}
+.qh-card {
+  width: 100%; background: rgba(255,255,255,.02); border: 1px solid var(--divider); border-radius: 18px;
+  padding: 32px 24px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  justify-content: center; transition: all .35s ease; position: relative; height: 200px;
+  contain: layout paint;
+}
+.qh-card:nth-child(1) { grid-column: 1 / span 2; width: 380px; }
+.qh-card:nth-child(2) { grid-column: 1; width: 100%; max-width: 320px; justify-self: end; }
+.qh-card:nth-child(3) { grid-column: 2; width: 100%; max-width: 320px; justify-self: start; }
+
+.qh-card:hover { border-color: var(--gold-bdr); background: rgba(212,168,67,.04); transform: translateY(-5px); }
+.qh-card.selected { border-color: var(--gold); background: var(--gold-dim); cursor: default; }
+
+.qh-card-icon { font-size: 32px; }
+.qh-card-label { font-size: 13px; font-weight: 500; color: var(--warm); text-align: center; line-height: 1.4; opacity: .8; }
+.qh-card-num { 
+  position: absolute; top: 14px; right: 14px; background: var(--gold); 
+  width: 22px; height: 22px; border-radius: 50%; font-size: 11px; 
+  display: flex; align-items: center; justify-content: center; color: var(--bg); 
+  font-weight: 700; opacity: 0; transform: scale(0.5); transition: all .3s cubic-bezier(.2,0,.2,1.5);
+}
+.qh-card.selected .qh-card-num { opacity: 1; transform: scale(1); }
+
+@media (max-width: 1024px) {
+  .options-zone { flex-direction: column; gap: 16px; align-items: stretch; padding: 20px 24px; }
+  .opt { max-width: 100%; min-height: 120px; }
+  .qh-grid { grid-template-columns: 1fr; width: 100%; max-width: 320px; }
+}
+
+/* animations */
+#result {
+  position: fixed; inset: 0; z-index: 200;
+  background: var(--bg);
+  display: flex;
+  opacity: 0; pointer-events: none;
+  transition: opacity .7s ease;
+  overflow: hidden;
+}
+#result.show { opacity: 1; pointer-events: all; }
+
+/* 3-COLUMN STRUCTURE */
+.res-col {
+  height: 100%;
+  border-right: 1px solid var(--divider);
+  display: flex;
+  flex-direction: column;
+}
+.res-col:last-child { border-right: none; }
+
+.res-persona {
+  width: 340px;
+  flex-shrink: 0;
+  background: var(--panel-l);
+  padding: 52px 32px;
+  overflow: hidden;
+}
+
+.res-viz {
+  flex: 1;
+  background: var(--panel-r);
+  padding: 32px 32px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.res-profile {
+  width: 540px;
+  flex-shrink: 0;
+  padding: 52px 24px;
+  overflow-y: auto;
+  background: var(--bg);
+  border-left: 1px solid var(--divider);
+}
+
+.res-profile::-webkit-scrollbar { width: 3px; }
+.res-profile::-webkit-scrollbar-thumb { background: var(--muted2); border-radius: 10px; }
+
+.res-eye { font-size: 9px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; animation: fu .6s ease .1s both; }
+.res-h2 { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 400; line-height: 1.2; margin-bottom: 16px; animation: fu .6s ease .2s both; }
+.res-h2 em { font-style: italic; color: var(--gold); }
+.res-desc { font-size: 13px; color: rgba(237,232,220,.75); line-height: 1.75; margin-bottom: 32px; animation: fu .6s ease .3s both; }
+
+/* profile scores */
+.res-scores { margin-bottom: 24px; animation: fu .6s ease .4s both; }
+.res-score-label { font-size: 8px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: rgba(237,232,220,.6); margin-bottom: 14px; }
+.score-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.score-name { font-size: 11px; color: rgba(237,232,220,.8); width: 100px; flex-shrink: 0; font-weight: 500; }
+.score-bar-wrap { flex: 1; height: 3px; background: rgba(237,232,220,.1); border-radius: 3px; overflow: hidden; }
+.score-bar { height: 100%; background: var(--gold); border-radius: 3px; transition: width 1.2s cubic-bezier(.4,0,.2,1); width: 0%; box-shadow: 0 0 8px rgba(212,168,67,.4); }
+.score-val { font-size: 10px; color: var(--gold); font-weight: 700; width: 28px; text-align: right; }
+.score-traits { font-size: 9px; color: rgba(237,232,220,.45); margin: -4px 0 10px 0; padding-left: 4px; letter-spacing: .5px; }
+
+.res-actions { display: flex; flex-direction: column; gap: 10px; animation: fu .6s ease .5s both; margin-top: auto; }
+.btn-solid { background: var(--gold); border: none; color: var(--bg); font-family: 'Outfit', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; padding: 14px 24px; cursor: pointer; transition: background .3s ease; }
+.btn-solid:hover { background: var(--gold-lt); }
+.btn-outline { background: transparent; border: 1px solid var(--divider); color: var(--muted); font-family: 'Outfit', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; padding: 12px 24px; cursor: pointer; transition: all .3s ease; }
+.btn-outline:hover { border-color: var(--warm); color: var(--warm); }
+
+.res-right-label { font-size: 10px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: rgba(237,232,220,.8); margin-bottom: 28px; animation: fu .6s ease .2s both; flex-shrink: 0; }
+
+/* category result sections */
+.res-cat-section { margin-bottom: 24px; animation: fu .5s ease both; }
+.res-cat-title { font-size: 8px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(212,168,67,.15); }
+.res-answer-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(237,232,220,.05); }
+.res-answer-row:last-child { border-bottom: none; }
+.rar-q { font-size: 11px; color: rgba(237,232,220,.6); flex: 1; line-height: 1.4; font-weight: 400; }
+.rar-ans { display: flex; align-items: center; gap: 8px; flex: 1.2; }
+.rar-icon { font-size: 15px; flex-shrink: 0; opacity: 0.8; }
+.rar-text { font-size: 12px; color: var(--warm); line-height: 1.3; font-weight: 500; }
+
+/* animations */
+/* ─── CATEGORY SELECTOR ─── */
+#catSelector {
+  position: fixed; inset: 0; z-index: 150;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--bg); padding: 40px;
+  opacity: 0; pointer-events: none; transition: all .6s ease;
+  transform: scale(1.05);
+}
+#catSelector.visible { opacity: 1; pointer-events: all; transform: scale(1); }
+
+.cs-eye { font-size: 10px; font-weight: 500; letter-spacing: 5px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+.cs-h2 { font-family: 'Playfair Display', serif; font-size: 42px; font-weight: 400; margin-bottom: 8px; text-align: center; }
+.cs-p { font-size: 14px; color: var(--muted); margin-bottom: 48px; letter-spacing: 1px; }
+
+.cs-grid { display: grid; grid-template-columns: repeat(2, 280px); gap: 24px; }
+.cs-card {
+  background: var(--panel-l); border: 1px solid var(--divider); border-radius: 20px;
+  padding: 40px 32px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 16px;
+  transition: all .35s cubic-bezier(.2,0,.2,1); position: relative; overflow: hidden;
+}
+.cs-card:hover { border-color: var(--gold-bdr); background: rgba(255,255,255,.015); transform: translateY(-6px); }
+.cs-card.selected { border-color: var(--gold); background: var(--gold-dim); cursor: default; }
+
+.cs-card-icon { font-size: 42px; margin-bottom: 4px; transition: transform .3s ease; }
+.cs-card:hover .cs-card-icon { transform: scale(1.1); }
+.cs-card-label { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--warm); opacity: .8; text-align: center; }
+
+.cs-card-num {
+  position: absolute; top: 18px; right: 18px; width: 28px; height: 28px;
+  border-radius: 50%; background: var(--gold); color: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; opacity: 0; transform: scale(0.5); transition: all .3s cubic-bezier(.2,0,.2,1.5);
+}
+.cs-card.selected .cs-card-num { opacity: 1; transform: scale(1); }
+
+@keyframes fu { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+/* mobile */
+@media (max-width: 768px) {
+  .options-zone { grid-template-columns: 1fr; gap: 16px; padding: 12px 24px 32px !important; }
+  .opt:nth-child(n) { grid-column: 1; width: 100%; max-width: 100%; margin: 0; }
+  .cs-grid { grid-template-columns: 1fr; width: 100%; max-width: 320px; }
+  .cs-h2 { font-size: 28px; }
+  #rail { width: 100%; height: auto; flex-direction: column; overflow-y: auto; max-height: 220px; border-right: none; border-bottom: 1px solid var(--divider); }
+  #main { flex-direction: column; }
+  .rail-brand { display: none; }
+  .categories { padding: 4px 0; }
+  .cat-header { padding: 10px 20px 6px; }
+  .station { padding: 10px 20px 10px 28px; }
+  #panel { height: 0; flex: 1; }
+  .options-zone { flex-direction: column; overflow-y: auto; align-items: stretch; padding: 12px 24px 32px; gap: 12px; }
+  .opt { min-height: 100px; }
+  .panel-question { padding: 20px 24px 8px; }
+  .panel-top { padding: 16px 24px 0; }
+  #result { flex-direction: column; overflow-y: auto; }
+  .res-col { width: 100% !important; height: auto; border-right: none; border-bottom: 1px solid var(--divider); }
+  .res-persona { padding: 36px 24px 24px; }
+  .res-viz { padding: 40px 24px; overflow: visible; height: auto; }
+  .res-profile { padding: 24px; overflow: visible; }
+}
+
+/* ── STAY MATRIX VIZ ── */
+.stay-matrix-wrap {
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding: 10px 0;
+  animation: fu .8s ease .6s both;
+  width: 100%;
+}
+.stay-matrix-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(237,232,220,.6);
+  margin-bottom: 12px;
+  width: 100%;
+  text-align: center;
+}
+.sm-viz {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  margin: 10px 0;
+}
+.sm-center-hex {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 64px;
+  height: 74px;
+  background: var(--gold); /* Border color layer */
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  box-shadow: 0 0 35px rgba(212,168,67,.3);
+  transition: all .5s ease;
+}
+.sm-center-hex-inner {
+  width: calc(100% - 4px); /* Inner size, creates 2px border */
+  height: calc(100% - 4px);
+  background: var(--panel-l); /* Fill color */
+  background: linear-gradient(145deg, var(--panel-l), var(--gold-dim));
+  clip-path: inherit;
+  font-size: 28px;
+  color: var(--gold);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sm-bubble {
+  position: absolute;
+  width: 64px;
+  height: 74px;
+  background: rgba(255,255,255,.1);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  transition: all .7s cubic-bezier(.34, 1.56, 0.64, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  opacity: 0;
+}
+.sm-bubble.green { background: var(--green); }
+.sm-bubble.yellow { background: var(--gold); }
+
+.sm-bubble-inner {
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  background: var(--panel-l);
+  clip-path: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px;
+  text-align: center;
+}
+.sm-bubble-icon { font-size: 13px; }
+.sm-bubble-label { 
+  font-size: 7px; 
+  font-weight: 600; 
+  text-transform: uppercase; 
+  letter-spacing: 0.5px; 
+  color: var(--warm);
+  line-height: 1.2;
+}
+.sm-bubble.in { opacity: 1; }
+
+/* ── SEPTAGON (HEPTAGON) VIZ ── */
+.terrain-matrix-wrap {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding: 10px 0;
+  animation: fu .8s ease .8s both;
+  width: 100%;
+}
+.tm-viz {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  margin: 10px 0;
+}
+.tm-center-hex {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 64px;
+  height: 74px;
+  background: var(--gold);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  box-shadow: 0 0 35px rgba(212,168,67,.4);
+  transition: all .5s ease;
+}
+.tm-center-hex-inner {
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  background: linear-gradient(145deg, var(--panel-l), var(--gold-dim));
+  clip-path: inherit;
+  font-size: 28px;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tm-bubble {
+  position: absolute;
+  width: 64px;
+  height: 74px;
+  background: rgba(255,255,255,.1);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  transition: all .7s cubic-bezier(.34, 1.56, 0.64, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  opacity: 0;
+}
+.tm-bubble.green { background: var(--green); }
+.tm-bubble.yellow { background: var(--gold); }
+.tm-bubble-inner {
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  background: var(--panel-l);
+  clip-path: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px;
+  text-align: center;
+}
+.tm-bubble-icon { font-size: 13px; }
+.tm-bubble-label { 
+  font-size: 7px; 
+  font-weight: 700; 
+  text-transform: uppercase; 
+  letter-spacing: 0.2px; 
+  color: var(--warm);
+  line-height: 1.1;
+}
+.tm-bubble.in { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+  <p class="i-eye">✦ Wanderer's Profile</p>
+  <h1 class="i-h1">Your <em>Travel</em><br>DNA</h1>
+  <p class="i-p">12 questions across 4 dimensions. Answer them all and we'll reveal exactly who you are as a traveller.</p>
+  <button class="cta" onclick="openSelector()"><span>Begin Profiling</span></button>
+  <p class="i-hint" onclick="debugAutoFill()" style="cursor:pointer; margin-top:20px; opacity:0.5; font-size:9px; letter-spacing:2px;">✦ QUICK RESULTS (DEBUG)</p>
+  <p class="i-hint">Takes about <b>2 minutes</b> · No right or wrong answers</p>
+</div>
+
+<!-- CATEGORY SELECTOR SCREEN -->
+<div id="catSelector">
+  <div class="cs-eye">✦ Step 1: Dimension sequence</div>
+  <h2 class="cs-h2">Pick your <em>Journey</em> order</h2>
+  <p class="cs-p">Select dimensions in the order you wish to profile them</p>
+  <div class="cs-grid" id="csGrid"></div>
+</div>
+
+<!-- MAIN SPLIT LAYOUT -->
+<div id="main">
+
+  <!-- LEFT RAIL -->
+  <nav id="rail">
+    <div class="rail-brand">
+      <div class="rail-brand-eye">Travel DNA</div>
+      <div class="rail-brand-name">Your <em>Journey</em> Profile</div>
+    </div>
+
+    <div class="rail-progress">
+      <div>
+        <div class="rp-label">Progress</div>
+      </div>
+      <div class="rp-count" id="rpCount">0 / 12</div>
+    </div>
+    <div class="rp-bar"><div class="rp-fill" id="rpFill"></div></div>
+
+    <div class="categories" id="categoriesNav">
+      <!-- Injected by JS -->
+    </div>
+  </nav>
+
+  <!-- RIGHT PANEL -->
+  <div id="panel">
+    <div class="panel-top">
+      <div class="panel-top-q" id="panelTopQ">Choose a question →</div>
+      <div class="panel-top-prog">
+        <div class="prog-text" id="progText">0 of 12</div>
+        <div class="prog-bar-wrap"><div class="prog-bar-fill" id="progFill"></div></div>
+      </div>
+    </div>
+
+    <div class="panel-question">
+      <div class="pq-cat" id="pqCat"></div>
+      <div class="pq-label" id="pqLabel"></div>
+      <div class="pq-title" id="pqTitle"></div>
+    </div>
+
+    <!-- INNER HUB FOR SELECTING QUESTIONS SEQUENCE -->
+    <div id="qHub">
+      <div class="qh-eye">✦ Step 2: Question sequence</div>
+      <h2 class="qh-title" id="qhTitle">—</h2>
+      <div class="qh-grid" id="qhGrid"></div>
+    </div>
+
+    <div class="options-zone" id="optZone" style="display:none;">
+      <div class="opt" id="opt0" onclick="pickOpt(this,0,event)">
+        <div class="opt-shine"></div>
+        <div class="opt-icon" id="oi0"></div>
+        <div class="opt-body">
+          <div class="opt-title" id="ot0"></div>
+          <div class="opt-tag" id="otag0"></div>
+        </div>
+        <div class="opt-arrow">→</div>
+      </div>
+      <div class="opt" id="opt1" onclick="pickOpt(this,1,event)">
+        <div class="opt-shine"></div>
+        <div class="opt-icon" id="oi1"></div>
+        <div class="opt-body">
+          <div class="opt-title" id="ot1"></div>
+          <div class="opt-tag" id="otag1"></div>
+        </div>
+        <div class="opt-arrow">→</div>
+      </div>
+      <div class="opt" id="opt2" onclick="pickOpt(this,2,event)">
+        <div class="opt-shine"></div>
+        <div class="opt-icon" id="oi2"></div>
+        <div class="opt-body">
+          <div class="opt-title" id="ot2"></div>
+          <div class="opt-tag" id="otag2"></div>
+        </div>
+        <div class="opt-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result">
+  <!-- COL 1: PERSONA -->
+  <div class="res-col res-persona">
+    <div class="res-eye">✦ Your Travel Persona</div>
+    <h2 class="res-h2">You are<br><em id="rName">—</em></h2>
+    <p class="res-desc" id="rDesc">—</p>
+
+    <div class="res-scores">
+      <div class="res-score-label">Your Travel Dimensions</div>
+      <div id="scoreItems"></div>
+    </div>
+
+    <div class="res-actions">
+      <button class="btn-solid" onclick="restart()">Retake Profile</button>
+      <button class="btn-outline" onclick="share()">Share Persona</button>
+    </div>
+  </div>
+
+  <!-- COL 2: RECOMMENDATIONS (NON-SCROLLABLE) -->
+  <div class="res-col res-viz">
+    <div class="stay-matrix-wrap" id="stayMatrixWrap">
+      <div class="stay-matrix-label">Recommended Accommodation</div>
+      <div class="sm-viz" id="smViz">
+        <div class="sm-center-hex">
+          <div class="sm-center-hex-inner">👤</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="terrain-matrix-wrap" id="terrainMatrixWrap">
+      <div class="stay-matrix-label">Recommended Terrains & POIs</div>
+      <div class="tm-viz" id="tmViz">
+        <div class="tm-center-hex">
+          <div class="tm-center-hex-inner">🗺️</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COL 3: FULL PROFILE (SCROLLABLE) -->
+  <div class="res-col res-profile">
+    <div class="res-right-label">Your full travel profile</div>
+    <div id="resList"></div>
+  </div>
+</div>
+
+<script>
+/* ── STAY MATRIX DATA ── */
+const STAY_MATRIX = [
+  {"Traveler Type":"City Nest - Explorer - SnP","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"yellow","Villas":"grey","Apartments":"yellow","Hostels":"yellow","Camping":"grey"},
+  {"Traveler Type":"City Nest - Explorer - FnF","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"yellow","Villas":"yellow","Apartments":"yellow","Hostels":"grey","Camping":"grey"},
+  {"Traveler Type":"City Nest - Explorer - GnC","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"yellow","Villas":"yellow","Apartments":"yellow","Hostels":"grey","Camping":"grey"},
+  {"Traveler Type":"City Nest - Connoisseur - SnP","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"yellow","Villas":"grey","Apartments":"green","Hostels":"green","Camping":"grey"},
+  {"Traveler Type":"City Nest - Connoisseur - FnF","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"yellow","Villas":"yellow","Apartments":"green","Hostels":"yellow","Camping":"grey"},
+  {"Traveler Type":"City Nest - Connoisseur - GnC","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"yellow","Villas":"yellow","Apartments":"green","Hostels":"yellow","Camping":"grey"},
+  {"Traveler Type":"City Nest - Optimiser - SnP","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"yellow","Villas":"grey","Apartments":"green","Hostels":"green","Camping":"grey"},
+  {"Traveler Type":"City Nest - Optimiser - FnF","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"yellow","Villas":"yellow","Apartments":"green","Hostels":"yellow","Camping":"grey"},
+  {"Traveler Type":"City Nest - Optimiser - GnC","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"yellow","Villas":"yellow","Apartments":"green","Hostels":"yellow","Camping":"grey"},
+  {"Traveler Type":"MixnMatch - Explorer - SnP","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"yellow","Villas":"grey","Apartments":"yellow","Hostels":"yellow","Camping":"grey"},
+  {"Traveler Type":"MixnMatch - Explorer - FnF","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"green","Villas":"yellow","Apartments":"yellow","Hostels":"grey","Camping":"yellow"},
+  {"Traveler Type":"MixnMatch - Explorer - GnC","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"green","Villas":"yellow","Apartments":"yellow","Hostels":"grey","Camping":"yellow"},
+  {"Traveler Type":"MixnMatch - Connoisseur - SnP","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"yellow","Villas":"grey","Apartments":"green","Hostels":"green","Camping":"yellow"},
+  {"Traveler Type":"MixnMatch - Connoisseur - FnF","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"green","Villas":"green","Apartments":"green","Hostels":"yellow","Camping":"yellow"},
+  {"Traveler Type":"MixnMatch - Connoisseur - GnC","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"green","Villas":"green","Apartments":"green","Hostels":"yellow","Camping":"yellow"},
+  {"Traveler Type":"MixnMatch - Optimiser - SnP","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"yellow","Villas":"grey","Apartments":"green","Hostels":"green","Camping":"yellow"},
+  {"Traveler Type":"MixnMatch - Optimiser - FnF","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"yellow","Villas":"yellow","Apartments":"green","Hostels":"yellow","Camping":"yellow"},
+  {"Traveler Type":"MixnMatch - Optimiser - GnC","Bed & BF":"green","Hotels (Basics)":"green","Resorts":"yellow","Villas":"yellow","Apartments":"green","Hostels":"yellow","Camping":"yellow"},
+  {"Traveler Type":"PulseHunter - Explorer - SnP","Bed & BF":"yellow","Hotels (Basics)":"yellow","Resorts":"green","Villas":"grey","Apartments":"yellow","Hostels":"yellow","Camping":"yellow"},
+  {"Traveler Type":"PulseHunter - Explorer - FnF","Bed & BF":"yellow","Hotels (Basics)":"yellow","Resorts":"green","Villas":"yellow","Apartments":"yellow","Hostels":"grey","Camping":"yellow"},
+  {"Traveler Type":"PulseHunter - Explorer - GnC","Bed & BF":"yellow","Hotels (Basics)":"yellow","Resorts":"green","Villas":"yellow","Apartments":"yellow","Hostels":"grey","Camping":"yellow"},
+  {"Traveler Type":"PulseHunter - Connoisseur - SnP","Bed & BF":"yellow","Hotels (Basics)":"yellow","Resorts":"green","Villas":"grey","Apartments":"green","Hostels":"green","Camping":"green"},
+  {"Traveler Type":"PulseHunter - Connoisseur - FnF","Bed & BF":"yellow","Hotels (Basics)":"yellow","Resorts":"green","Villas":"green","Apartments":"green","Hostels":"yellow","Camping":"green"},
+  {"Traveler Type":"PulseHunter - Connoisseur - GnC","Bed & BF":"yellow","Hotels (Basics)":"yellow","Resorts":"green","Villas":"green","Apartments":"green","Hostels":"yellow","Camping":"green"},
+  {"Traveler Type":"PulseHunter - Optimiser - SnP","Bed & BF":"yellow","Hotels (Basics)":"yellow","Resorts":"yellow","Villas":"grey","Apartments":"green","Hostels":"green","Camping":"green"},
+  {"Traveler Type":"PulseHunter - Optimiser - FnF","Bed & BF":"yellow","Hotels (Basics)":"yellow","Resorts":"yellow","Villas":"green","Apartments":"green","Hostels":"yellow","Camping":"green"},
+  {"Traveler Type":"PulseHunter - Optimiser - GnC","Bed & BF":"yellow","Hotels (Basics)":"yellow","Resorts":"yellow","Villas":"green","Apartments":"green","Hostels":"yellow","Camping":"green"}
+];
+
+const TERRAIN_MATRIX = [
+  {
+    "Persona_TripType": "City Nest - Explorer - SnP",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Green",
+    "Beaches": "Yellow",
+    "Hill Station": "Yellow",
+    "Forests & Natural Lakes": "Grey",
+    "Wildlife Sanctuary": "Grey",
+    "Mountain Hikes": "Grey"
+  },
+  {
+    "Persona_TripType": "City Nest - Explorer - FnF",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Green",
+    "Beaches": "Yellow",
+    "Hill Station": "Yellow",
+    "Forests & Natural Lakes": "Grey",
+    "Wildlife Sanctuary": "Grey",
+    "Mountain Hikes": "Grey"
+  },
+  {
+    "Persona_TripType": "City Nest - Explorer - GnC",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Green",
+    "Beaches": "Yellow",
+    "Hill Station": "Yellow",
+    "Forests & Natural Lakes": "Grey",
+    "Wildlife Sanctuary": "Grey",
+    "Mountain Hikes": "Grey"
+  },
+  {
+    "Persona_TripType": "City Nest - Connoisseur - SnP",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Green",
+    "Beaches": "Yellow",
+    "Hill Station": "Yellow",
+    "Forests & Natural Lakes": "Grey",
+    "Wildlife Sanctuary": "Grey",
+    "Mountain Hikes": "Grey"
+  },
+  {
+    "Persona_TripType": "City Nest - Connoisseur - FnF",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Green",
+    "Beaches": "Yellow",
+    "Hill Station": "Yellow",
+    "Forests & Natural Lakes": "Grey",
+    "Wildlife Sanctuary": "Grey",
+    "Mountain Hikes": "Grey"
+  },
+  {
+    "Persona_TripType": "City Nest - Connoisseur - GnC",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Green",
+    "Beaches": "Yellow",
+    "Hill Station": "Yellow",
+    "Forests & Natural Lakes": "Grey",
+    "Wildlife Sanctuary": "Grey",
+    "Mountain Hikes": "Grey"
+  },
+  {
+    "Persona_TripType": "City Nest - Optimiser - SnP",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Yellow",
+    "Beaches": "Yellow",
+    "Hill Station": "Grey",
+    "Forests & Natural Lakes": "Grey",
+    "Wildlife Sanctuary": "Grey",
+    "Mountain Hikes": "Grey"
+  },
+  {
+    "Persona_TripType": "City Nest - Optimiser - FnF",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Yellow",
+    "Beaches": "Yellow",
+    "Hill Station": "Grey",
+    "Forests & Natural Lakes": "Grey",
+    "Wildlife Sanctuary": "Grey",
+    "Mountain Hikes": "Grey"
+  },
+  {
+    "Persona_TripType": "City Nest - Optimiser - GnC",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Yellow",
+    "Beaches": "Yellow",
+    "Hill Station": "Grey",
+    "Forests & Natural Lakes": "Grey",
+    "Wildlife Sanctuary": "Grey",
+    "Mountain Hikes": "Grey"
+  },
+  {
+    "Persona_TripType": "MixnMatch - Explorer - SnP",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Green",
+    "Beaches": "Green",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Yellow",
+    "Wildlife Sanctuary": "Yellow",
+    "Mountain Hikes": "Grey"
+  },
+  {
+    "Persona_TripType": "MixnMatch - Explorer - FnF",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Green",
+    "Beaches": "Green",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Yellow",
+    "Wildlife Sanctuary": "Yellow",
+    "Mountain Hikes": "Grey"
+  },
+  {
+    "Persona_TripType": "MixnMatch - Explorer - GnC",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Green",
+    "Beaches": "Green",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Yellow",
+    "Wildlife Sanctuary": "Yellow",
+    "Mountain Hikes": "Grey"
+  },
+  {
+    "Persona_TripType": "MixnMatch - Connoisseur - SnP",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Green",
+    "Beaches": "Green",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Yellow",
+    "Wildlife Sanctuary": "Yellow",
+    "Mountain Hikes": "Yellow"
+  },
+  {
+    "Persona_TripType": "MixnMatch - Connoisseur - FnF",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Green",
+    "Beaches": "Green",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Yellow",
+    "Wildlife Sanctuary": "Yellow",
+    "Mountain Hikes": "Yellow"
+  },
+  {
+    "Persona_TripType": "MixnMatch - Connoisseur - GnC",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Green",
+    "Beaches": "Green",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Yellow",
+    "Wildlife Sanctuary": "Yellow",
+    "Mountain Hikes": "Yellow"
+  },
+  {
+    "Persona_TripType": "MixnMatch - Optimiser - SnP",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Green",
+    "Beaches": "Green",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Yellow",
+    "Wildlife Sanctuary": "Yellow",
+    "Mountain Hikes": "Yellow"
+  },
+  {
+    "Persona_TripType": "MixnMatch - Optimiser - FnF",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Green",
+    "Beaches": "Green",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Yellow",
+    "Wildlife Sanctuary": "Yellow",
+    "Mountain Hikes": "Yellow"
+  },
+  {
+    "Persona_TripType": "MixnMatch - Optimiser - GnC",
+    "Architecture Marvel": "Green",
+    "Museums & Churches": "Green",
+    "Riverfront/ Cruise": "Green",
+    "Urban Parks (Amusement)": "Green",
+    "Beaches": "Green",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Yellow",
+    "Wildlife Sanctuary": "Yellow",
+    "Mountain Hikes": "Yellow"
+  },
+  {
+    "Persona_TripType": "PulseHunter - Explorer - SnP",
+    "Architecture Marvel": "Yellow",
+    "Museums & Churches": "Yellow",
+    "Riverfront/ Cruise": "Yellow",
+    "Urban Parks (Amusement)": "Yellow",
+    "Beaches": "Yellow",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Green",
+    "Wildlife Sanctuary": "Green",
+    "Mountain Hikes": "Green"
+  },
+  {
+    "Persona_TripType": "PulseHunter - Explorer - FnF",
+    "Architecture Marvel": "Yellow",
+    "Museums & Churches": "Yellow",
+    "Riverfront/ Cruise": "Yellow",
+    "Urban Parks (Amusement)": "Yellow",
+    "Beaches": "Yellow",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Green",
+    "Wildlife Sanctuary": "Green",
+    "Mountain Hikes": "Green"
+  },
+  {
+    "Persona_TripType": "PulseHunter - Explorer - GnC",
+    "Architecture Marvel": "Yellow",
+    "Museums & Churches": "Yellow",
+    "Riverfront/ Cruise": "Yellow",
+    "Urban Parks (Amusement)": "Yellow",
+    "Beaches": "Yellow",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Green",
+    "Wildlife Sanctuary": "Green",
+    "Mountain Hikes": "Green"
+  },
+  {
+    "Persona_TripType": "PulseHunter - Connoisseur - SnP",
+    "Architecture Marvel": "Yellow",
+    "Museums & Churches": "Yellow",
+    "Riverfront/ Cruise": "Yellow",
+    "Urban Parks (Amusement)": "Yellow",
+    "Beaches": "Yellow",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Green",
+    "Wildlife Sanctuary": "Green",
+    "Mountain Hikes": "Green"
+  },
+  {
+    "Persona_TripType": "PulseHunter - Connoisseur - FnF",
+    "Architecture Marvel": "Yellow",
+    "Museums & Churches": "Yellow",
+    "Riverfront/ Cruise": "Yellow",
+    "Urban Parks (Amusement)": "Yellow",
+    "Beaches": "Yellow",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Green",
+    "Wildlife Sanctuary": "Green",
+    "Mountain Hikes": "Green"
+  },
+  {
+    "Persona_TripType": "PulseHunter - Connoisseur - GnC",
+    "Architecture Marvel": "Yellow",
+    "Museums & Churches": "Yellow",
+    "Riverfront/ Cruise": "Yellow",
+    "Urban Parks (Amusement)": "Yellow",
+    "Beaches": "Yellow",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Green",
+    "Wildlife Sanctuary": "Green",
+    "Mountain Hikes": "Green"
+  },
+  {
+    "Persona_TripType": "PulseHunter - Optimiser - SnP",
+    "Architecture Marvel": "Yellow",
+    "Museums & Churches": "Yellow",
+    "Riverfront/ Cruise": "Yellow",
+    "Urban Parks (Amusement)": "Yellow",
+    "Beaches": "Yellow",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Green",
+    "Wildlife Sanctuary": "Green",
+    "Mountain Hikes": "Green"
+  },
+  {
+    "Persona_TripType": "PulseHunter - Optimiser - FnF",
+    "Architecture Marvel": "Yellow",
+    "Museums & Churches": "Yellow",
+    "Riverfront/ Cruise": "Yellow",
+    "Urban Parks (Amusement)": "Yellow",
+    "Beaches": "Yellow",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Green",
+    "Wildlife Sanctuary": "Green",
+    "Mountain Hikes": "Green"
+  },
+  {
+    "Persona_TripType": "PulseHunter - Optimiser - GnC",
+    "Architecture Marvel": "Yellow",
+    "Museums & Churches": "Yellow",
+    "Riverfront/ Cruise": "Yellow",
+    "Urban Parks (Amusement)": "Yellow",
+    "Beaches": "Yellow",
+    "Hill Station": "Green",
+    "Forests & Natural Lakes": "Green",
+    "Wildlife Sanctuary": "Green",
+    "Mountain Hikes": "Green"
+  }
+]
+/* ── QUIZ DATA ── */
+let CATEGORIES = [
+  {
+    id: 'preferences',
+    label: 'Travel Preferences',
+    icon: '🗺️',
+    questions: [
+      {
+        id: 'highlights',
+        label: 'Kind of Highlights',
+        title: 'What kind of highlights <em>draw you in?</em>',
+        opts: [
+          { icon:'🏛️', title:'Classic, must-see highlights', tag:'Iconic' },
+          { icon:'🌗', title:'A balance of mainstream & hidden gems', tag:'Curated' },
+          { icon:'🧭', title:'Offbeat highlights are a priority', tag:'Explorer' },
+        ]
+      },
+      {
+        id: 'planning',
+        label: 'While Planning a Trip',
+        title: 'When <em>planning a trip,</em> you prefer to…',
+        opts: [
+          { icon:'🗺️', title:'Need guidance & suggestions', tag:'Guided' },
+          { icon:'⚡', title:'Build my own plan, open to smart suggestions', tag:'Hybrid' },
+          { icon:'🎯', title:'Prefer full control of the trip', tag:'Sovereign' },
+        ]
+      },
+      {
+        id: 'itinerary',
+        label: 'Importance of Trip Itinerary',
+        title: 'Your ideal itinerary is <em>predictable or flexible?</em>',
+        opts: [
+          { icon:'📋', title:'Predictable, low stress, planned in advance', tag:'Structured' },
+          { icon:'🔄', title:'Open to small changes if it is meaningful', tag:'Flexible' },
+          { icon:'🎲', title:'Comfortable with calculated risks & changes', tag:'Adventurous' },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'purpose',
+    label: 'Purpose & Travel Style',
+    icon: '✈️',
+    questions: [
+      {
+        id: 'intensity',
+        label: 'Intensity of the Trip',
+        title: `What's your preferred <em>travel intensity?</em>`,
+        opts: [
+          { icon:'🧘', title:'Slow paced & relaxed', tag:'Leisure' },
+          { icon:'🌟', title:'Immersive experience — once in a while excites me', tag:'Immersive' },
+          { icon:'⚡', title:'Tight schedule with early starts gives me kicks', tag:'High Energy' },
+        ]
+      },
+      {
+        id: 'route',
+        label: 'Route Flow',
+        title: 'How do you feel about <em>complex routes?</em>',
+        opts: [
+          { icon:'➡️', title:'Straight forward with minimal back-tracking', tag:'Linear' },
+          { icon:'🗺️', title:'Open to complex routes if it makes my trip better', tag:'Flexible' },
+          { icon:'🔀', title:'Whatever it takes to make the trip efficient', tag:'Optimizer' },
+        ]
+      },
+      {
+        id: 'purpose',
+        label: 'Purpose of the Trip',
+        title: 'What is the <em>core purpose</em> of your travel?',
+        opts: [
+          { icon:'💆', title:'To rejuvenate myself', tag:'Wellness' },
+          { icon:'🔄', title:'To feel different from my daily routine', tag:'Escape' },
+          { icon:'📚', title:'Getting enriched about the world around me', tag:'Learning' },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'basics',
+    label: 'Travel Basics',
+    icon: '🏨',
+    questions: [
+      {
+        id: 'stay',
+        label: 'Stay Location',
+        title: 'Where do you prefer to <em>stay?</em>',
+        opts: [
+          { icon:'🏙️', title:'Central areas that are easy to get around', tag:'Central' },
+          { icon:'🏘️', title:'Open to local neighbourhoods that feel less touristy', tag:'Local' },
+          { icon:'📍', title:'Wherever it is easy to move in between activities', tag:'Practical' },
+        ]
+      },
+      {
+        id: 'transport',
+        label: 'Transport',
+        title: 'How do you prefer to <em>get around?</em>',
+        opts: [
+          { icon:'🚗', title:'Prefer private transport', tag:'Private' },
+          { icon:'🚇', title:'Public transport to get the feel of the local culture', tag:'Local' },
+          { icon:'🎯', title:'Indifferent, as long as I can maximise trip output', tag:'Efficient' },
+        ]
+      },
+      {
+        id: 'food',
+        label: 'Food',
+        title: `What's your <em>approach to food</em> while travelling?`,
+        opts: [
+          { icon:'🎒', title:'Prefer carrying / cooking my own food', tag:'Self-sufficient' },
+          { icon:'🍜', title:'Trying local cuisines is a priority', tag:'Foodie' },
+          { icon:'⚡', title:'Whatever I find on-the-go — food is not a priority', tag:'Flexible' },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'partners',
+    label: 'Travel Partners',
+    icon: '👥',
+    questions: [
+      {
+        id: 'companions',
+        label: 'Preference Around Travel Mates',
+        title: 'Who do you <em>prefer to travel with?</em>',
+        opts: [
+          { icon:'🧍', title:'Travelling solo / with partner excites me', tag:'Solo' },
+          { icon:'👨‍👩‍👧', title:'Feel energised when travelling with friends & family', tag:'Group' },
+          { icon:'🌍', title:'Always up for meeting new people in a group', tag:'Social' },
+        ]
+      },
+      {
+        id: 'groupdynamic',
+        label: 'While Travelling With Others',
+        title: 'When travelling with others, <em>your style is…</em>',
+        opts: [
+          { icon:'🤝', title:'Flexible travelling as per others\' plan', tag:'Adaptable' },
+          { icon:'✅', title:'I am fine as long as my bucket list is included', tag:'Selective' },
+          { icon:'📣', title:'Enjoy taking the lead in planning activities', tag:'Leader' },
+        ]
+      },
+      {
+        id: 'economics',
+        label: 'Economics of Travelling With Others',
+        title: 'Travelling with others for <em>cost savings?</em>',
+        opts: [
+          { icon:'🧘', title:'Peace of mind is more important than saving money', tag:'Comfort-first' },
+          { icon:'💡', title:'If there is significant delta in saving, then up for it', tag:'Pragmatic' },
+          { icon:'💸', title:'I would love to travel with others to bring down the cost', tag:'Value-seeker' },
+        ]
+      },
+    ]
+  }
+];
+
+const ORIGINAL_ORDER = JSON.parse(JSON.stringify(CATEGORIES));
+let ALL_QUESTIONS = [];
+
+function buildAllQuestions() {
+  ALL_QUESTIONS = [];
+  CATEGORIES.forEach(cat => {
+    cat.questions.forEach(q => {
+      ALL_QUESTIONS.push({ ...q, catId: cat.id, catLabel: cat.label });
+    });
+  });
+}
+buildAllQuestions();
+
+const TOTAL = 12;
+
+/* ── STATE ── */
+let answers     = new Array(TOTAL).fill(null);
+let active      = -1;
+let catSequence = [];
+let currentCatIdx = 0; // Tracking which dimension we are in
+
+/* ── PERSONA ENGINE ── */
+// Scores are derived from answer indices (0=A, 1=B, 2=C) across categories
+// We compute dominant traits per category and synthesize a persona
+
+function computePersona() {
+  const catScores = {};
+  CATEGORIES.forEach(cat => {
+    let total = 0;
+    let count = 0;
+    cat.questions.forEach(q => {
+      const qi = ALL_QUESTIONS.findIndex(x => x.id === q.id);
+      if (answers[qi] !== null) { total += answers[qi]; count++; }
+    });
+    catScores[cat.id] = count > 0 ? total / count : 0;
+  });
+
+  // Highlights preference (0=classic, 1=mix, 2=offbeat)
+  const hlQ = ALL_QUESTIONS.findIndex(x => x.id === 'highlights');
+  const hlVal = answers[hlQ] ?? 1;
+
+  // Planning style (0=guided, 1=hybrid, 2=sovereign)
+  const plQ = ALL_QUESTIONS.findIndex(x => x.id === 'planning');
+  const plVal = answers[plQ] ?? 1;
+
+  // Budget (derived from avg travel basics + economics)
+  const avgScore = answers.reduce((s, v, i) => s + (v ?? 1), 0) / TOTAL;
+
+  const PERSONAS = [
+    // Classic + Guided
+    { cond: hlVal===0 && plVal===0, name:'The Heritage Seeker', desc:'Iconic sights, guided journeys, structured to the last detail. You travel with purpose and zero compromise on reliability.' },
+    { cond: hlVal===0 && plVal===1, name:'The Calculated Classic', desc:'Famous landmarks, hybrid planning — you want the best of both structured and spontaneous discovery.' },
+    { cond: hlVal===0 && plVal===2, name:'The Precision Traveller', desc:'Full control, iconic highlights, maximum efficiency. You know exactly what you want and go get it.' },
+    // Mixed highlights
+    { cond: hlVal===1 && plVal===0, name:'The Curated Wanderer', desc:'You blend mainstream with hidden gems, guided comfortably through the journey — never missing the best of either world.' },
+    { cond: hlVal===1 && plVal===1, name:'The Balanced Soul', desc:'The most versatile traveller — a curated mix of experiences, hybrid planning, and experience always wins over rigid plans.' },
+    { cond: hlVal===1 && plVal===2, name:'The Master Planner', desc:'Mixed highlights, full control. You architect your own perfect journey with precision and quiet confidence.' },
+    // Offbeat
+    { cond: hlVal===2 && plVal===0, name:'The Guided Pathfinder', desc:'You seek the road less travelled, but appreciate expert guidance to uncover those extraordinary hidden gems.' },
+    { cond: hlVal===2 && plVal===1, name:'The Free Spirit', desc:'Off the beaten path, open to suggestions — you embrace the unexpected and build memories nobody else has.' },
+    { cond: hlVal===2 && plVal===2, name:'The Ultimate Freethinker', desc:'Completely off-script, solo navigator. You find magic in the most unexpected places, entirely on your own terms.' },
+  ];
+
+  const match = PERSONAS.find(p => p.cond);
+  return match || { name:'The Unique Traveller', desc:'Your combination of preferences is one of a kind — a true original in the world of travel.' };
+}
+
+/* ── BUILD RAIL ── */
+function buildRail() {
+  const nav = document.getElementById('categoriesNav');
+  nav.innerHTML = '';
+  CATEGORIES.forEach((cat, ci) => {
+    const group = document.createElement('div');
+    group.className = 'cat-group';
+    group.id = 'catg-' + cat.id;
+
+    let stationsHTML = '';
+    cat.questions.forEach((q, qi) => {
+      const globalIdx = ALL_QUESTIONS.findIndex(x => x.id === q.id);
+      stationsHTML += `
+        <div class="station" id="st${globalIdx}" onclick="clickStation(${globalIdx})">
+          <div class="st-dot" id="sdot${globalIdx}">${globalIdx+1}</div>
+          <div class="st-text">
+            <div class="st-num" id="snum${globalIdx}">${cat.label} · Q${qi+1}</div>
+            <div class="st-label">${q.label}</div>
+            <div class="st-chip" id="schip${globalIdx}">
+              <span class="st-chip-icon" id="schipicon${globalIdx}"></span>
+              <span class="st-chip-text" id="schiptext${globalIdx}"></span>
+            </div>
+          </div>
+        </div>`;
+    });
+
+    group.innerHTML = `
+      <div class="cat-header">
+        <span class="cat-header-icon">${cat.icon}</span>
+        <span class="cat-header-label">${cat.label}</span>
+        <span class="cat-header-done">✓ Done</span>
+      </div>
+      ${stationsHTML}`;
+    nav.appendChild(group);
+  });
+
+  // All questions freely accessible
+}
+
+function unlockStation(idx) {
+  // no-op: all stations are always unlocked
+}
+
+function clickStation(idx) {
+  // No-op manually, but we can jump if needed.
+  // We'll primarily use the Hub navigation now.
+  activateStation(idx);
+}
+
+/* ── ACTIVATE ── */
+function activateStation(idx) {
+  if (answers[idx] !== null) return;
+
+  active = idx;
+  document.getElementById('st'+idx).classList.add('active');
+
+  const q = ALL_QUESTIONS[idx];
+  document.getElementById('panelTopQ').textContent = q.catLabel + ' · ' + q.label;
+  const oz = document.getElementById('optZone');
+  oz.style.display = 'flex'; // Fixed: use flex for horizontal row
+
+  const catEl = document.getElementById('pqCat');
+  const lbl   = document.getElementById('pqLabel');
+  const ttl   = document.getElementById('pqTitle');
+  [catEl, lbl, ttl].forEach(el => el.classList.remove('in'));
+
+  catEl.textContent = q.catLabel.toUpperCase();
+  lbl.textContent   = q.label;
+  ttl.innerHTML     = q.title;
+
+  q.opts.forEach((o, i) => {
+    document.getElementById('oi'+i).textContent   = o.icon;
+    document.getElementById('ot'+i).textContent   = o.title;
+    document.getElementById('otag'+i).textContent = o.tag;
+    const card = document.getElementById('opt'+i);
+    card.classList.remove('in','picked','fade');
+    card.dataset.qi = idx;
+    card.dataset.vi = i;
+  });
+
+  requestAnimationFrame(() => {
+    catEl.classList.add('in'); lbl.classList.add('in'); ttl.classList.add('in');
+    setTimeout(() => {
+      [0,1,2].forEach(i => document.getElementById('opt'+i).classList.add('in'));
+    }, 80);
+  });
+}
+
+function clearPanel() {
+  ['pqCat','pqLabel','pqTitle'].forEach(id => document.getElementById(id).classList.remove('in'));
+  [0,1,2].forEach(i => document.getElementById('opt'+i).classList.remove('in','picked','fade'));
+}
+
+/* ── PICK ── */
+function pickOpt(card, vi, event) {
+  const qi = parseInt(card.dataset.qi);
+  if (answers[qi] !== null) return;
+
+  // ripple
+  const rect = card.getBoundingClientRect();
+  const rip  = document.createElement('div');
+  rip.className = 'rip';
+  const sz = Math.max(rect.width, rect.height);
+  rip.style.cssText = `width:${sz}px;height:${sz}px;left:${event.clientX-rect.left-sz/2}px;top:${event.clientY-rect.top-sz/2}px`;
+  card.appendChild(rip);
+  setTimeout(() => rip.remove(), 650);
+
+  [0,1,2].forEach(i => document.getElementById('opt'+i).classList.add(i===vi ? 'picked' : 'fade'));
+
+  answers[qi] = vi;
+  const st = document.getElementById('st'+qi);
+  st.classList.remove('active');
+  st.classList.add('answered');
+  document.getElementById('sdot'+qi).textContent = '✓';
+
+  const q = ALL_QUESTIONS[qi];
+  document.getElementById('schipicon'+qi).textContent = q.opts[vi].icon;
+  document.getElementById('schiptext'+qi).textContent = q.opts[vi].title;
+  document.getElementById('schip'+qi).classList.add('show');
+
+  // progress
+  const done = answers.filter(a => a !== null).length;
+  document.getElementById('rpCount').textContent = done + ' / ' + TOTAL;
+  document.getElementById('rpFill').style.width = (done/TOTAL*100) + '%';
+  document.getElementById('progText').textContent = done + ' of ' + TOTAL;
+  document.getElementById('progFill').style.width = (done/TOTAL*100) + '%';
+
+  // check if category complete
+  const cat = CATEGORIES.find(c => c.questions.some(x => x.id === q.id));
+  const catDone = cat.questions.every(cq => {
+    const gi = ALL_QUESTIONS.findIndex(x => x.id === cq.id);
+    return answers[gi] !== null;
+  });
+  if (catDone) document.getElementById('catg-'+cat.id)?.classList.add('cat-complete');
+
+  setTimeout(() => {
+    if (done === TOTAL) {
+      setTimeout(showResult, 400);
+    } else {
+      const qInCatIdx = qPickSequence.indexOf(qi);
+      if (qInCatIdx < 2) {
+        // MOVE TO NEXT IN PICKED QUESTION SEQUENCE
+        setTimeout(() => activateStation(qPickSequence[qInCatIdx + 1]), 400);
+      } else {
+        // DIMENSION DONE
+        currentCatIdx++;
+        setTimeout(showQuestionHub, 500);
+      }
+    }
+  }, 700);
+}
+
+/* ── RESULT ── */
+function showResult() {
+  const persona = computePersona();
+  document.getElementById('rName').textContent = persona.name;
+  document.getElementById('rDesc').textContent = persona.desc;
+
+  // Score bars per category — shows tendency (0=structured/guided, 2=free/offbeat)
+  const si = document.getElementById('scoreItems');
+  si.innerHTML = '';
+  const scoreLabels = { preferences:'Preferences', purpose:'Travel Style', basics:'Logistics', partners:'Social' };
+  const scoreIcons  = { preferences:'🗺️', purpose:'✈️', basics:'🏨', partners:'👥' };
+  const traitLabels = {
+    preferences: [['Structured','Curated','Offbeat'], ['Guided','Hybrid','Sovereign'], ['Planned','Flexible','Adventurous']],
+    purpose:     [['Leisurely','Immersive','Intense'], ['Linear','Flexible','Efficient'], ['Wellness','Escape','Enrichment']],
+    basics:      [['Central','Local','Practical'], ['Private','Public','Efficient'], ['Self-catered','Foodie','Flexible']],
+    partners:    [['Solo','Social','Explorer'], ['Adaptable','Selective','Leader'], ['Comfort','Pragmatic','Cost-saver']]
+  };
+  // Weight map: answer index 0 → 33%, 1 → 66%, 2 → 100%
+  const WEIGHTS = [33, 66, 100];
+  const barData = {};
+
+  CATEGORIES.forEach(cat => {
+    const catAnswers = cat.questions.map(q => {
+      const gi = ALL_QUESTIONS.findIndex(x => x.id === q.id);
+      return answers[gi] ?? 0;
+    });
+    const pct = Math.round(catAnswers.reduce((s, v) => s + WEIGHTS[v], 0) / catAnswers.length);
+    barData[cat.id] = pct;
+
+    const traits = catAnswers.map((v, qi) => {
+      const tbl = traitLabels[cat.id];
+      return tbl && tbl[qi] ? tbl[qi][v] : '';
+    }).filter(Boolean).join(' · ');
+    si.innerHTML += `
+      <div class="score-item">
+        <div class="score-name">${scoreIcons[cat.id]} ${scoreLabels[cat.id]}</div>
+        <div class="score-bar-wrap"><div class="score-bar" id="sbar-${cat.id}" style="width:0%"></div></div>
+        <div class="score-val" id="sval-${cat.id}">${pct}%</div>
+      </div>
+      <div class="score-traits" id="straits-${cat.id}">${traits}</div>`;
+  });
+
+  // Build answer summary grouped by category
+  const list = document.getElementById('resList');
+  list.innerHTML = '';
+  CATEGORIES.forEach((cat, ci) => {
+    let rowsHTML = '';
+    cat.questions.forEach(q => {
+      const gi = ALL_QUESTIONS.findIndex(x => x.id === q.id);
+      const vi = answers[gi];
+      const opt = q.opts[vi];
+      rowsHTML += `
+        <div class="res-answer-row">
+          <div class="rar-q">${q.label}</div>
+          <div class="rar-ans">
+            <span class="rar-icon">${opt.icon}</span>
+            <span class="rar-text">${opt.title}</span>
+          </div>
+        </div>`;
+    });
+    list.innerHTML += `
+      <div class="res-cat-section" style="animation-delay:${.2+ci*.1}s">
+        <div class="res-cat-title">${cat.icon} ${cat.label}</div>
+        ${rowsHTML}
+      </div>`;
+  });
+
+  document.getElementById('result').classList.add('show');
+
+  // Stay Matrix Visualization Logic
+  const logisticsScore = barData['basics'];
+  const travelStylePrefAvg = (barData['purpose'] + barData['preferences']) / 2;
+  const socialScore = barData['partners'];
+
+  const getLogisticsLabel = (s) => (s <= 50 ? 'City Nest' : s <= 78 ? 'MixnMatch' : 'PulseHunter');
+  const getStyleLabel = (s) => (s <= 50 ? 'Explorer' : s <= 78 ? 'Connoisseur' : 'Optimiser');
+  const getSocialLabel = (s) => (s <= 50 ? 'SnP' : s <= 78 ? 'FnF' : 'GnC');
+
+  const travelerType = `${getLogisticsLabel(logisticsScore)} - ${getStyleLabel(travelStylePrefAvg)} - ${getSocialLabel(socialScore)}`;
+  const matrixRow = STAY_MATRIX.find(r => r["Traveler Type"] === travelerType);
+
+  console.log("Final Category Scores:", barData);
+  console.log("Traveler Persona Combination:", travelerType);
+  console.log("Matched Stay Matrix Row:", matrixRow);
+
+  if (matrixRow) {
+    const viz = document.getElementById('smViz');
+    // Clear existing bubbles but keep center hex
+    const center = viz.querySelector('.sm-center-hex');
+    viz.innerHTML = '';
+    viz.appendChild(center);
+
+    const types = ["Bed & BF", "Hotels (Basics)", "Resorts", "Villas", "Apartments", "Hostels", "Camping"];
+    const icons = { "Bed & BF": "🍳", "Hotels (Basics)": "🏨", "Resorts": "🌴", "Villas": "🏡", "Apartments": "🏠", "Hostels": "🛌", "Camping": "⛺" };
+
+    const greenTypes = types.filter(t => matrixRow[t] === 'green');
+    const yellowTypes = types.filter(t => matrixRow[t] === 'yellow');
+
+    // Honeycomb axial coords (q, r)
+    // Ring 1 neighbors
+    const ring1 = [
+      {q:1, r:0}, {q:0, r:1}, {q:-1, r:1},
+      {q:-1, r:0}, {q:0, r:-1}, {q:1, r:-1}
+    ];
+    // Ring 2 far neighbors (a subset that looks good)
+    const ring2 = [
+      {q:2, r:0}, {q:1, r:1}, {q:0, r:2}, {q:-1, r:2}, {q:-2, r:2}, {q:-2, r:1},
+      {q:-2, r:0}, {q:-1, r:-1}, {q:0, r:-2}, {q:1, r:-2}, {q:2, r:-2}, {q:2, r:-1}
+    ];
+
+    const W = 66; // Width + small gap
+    const H = 76; // Height + small gap
+
+    const renderHex = (type, q, r, status, index) => {
+      const bubble = document.createElement('div');
+      bubble.className = `sm-bubble ${status}`;
+      bubble.innerHTML = `
+        <div class="sm-bubble-inner">
+          <span class="sm-bubble-icon">${icons[type]}</span>
+          <span class="sm-bubble-label">${type}</span>
+        </div>`;
+      
+      const x = W * (q + r/2);
+      const y = H * 0.75 * r;
+      
+      bubble.style.left = `calc(50% + ${x}px)`;
+      bubble.style.top = `calc(50% + ${y}px)`;
+      bubble.style.transform = 'translate(-50%, -50%)';
+      
+      viz.appendChild(bubble);
+      setTimeout(() => bubble.classList.add('in'), 1000 + (index * 100));
+    };
+
+    greenTypes.forEach((type, i) => {
+      const pos = ring1[i % ring1.length];
+      renderHex(type, pos.q, pos.r, 'green', i);
+    });
+
+    yellowTypes.forEach((type, i) => {
+      const pos = ring2[i % ring2.length];
+      renderHex(type, pos.q, pos.r, 'yellow', i + greenTypes.length);
+    });
+  }
+
+  // Terrain Matrix Visualization Logic
+  const terrainRow = TERRAIN_MATRIX.find(r => r["Persona_TripType"] === travelerType);
+  console.log("Matched Terrain Matrix Row:", terrainRow);
+
+  if (terrainRow) {
+    const viz = document.getElementById('tmViz');
+    const center = viz.querySelector('.tm-center-hex');
+    viz.innerHTML = '';
+    if (center) viz.appendChild(center);
+
+    const types = [
+      "Architecture Marvel", "Museums & Churches", "Riverfront/ Cruise", 
+      "Urban Parks (Amusement)", "Beaches", "Hill Station", 
+      "Forests & Natural Lakes", "Wildlife Sanctuary", "Mountain Hikes"
+    ];
+    const icons = { 
+      "Architecture Marvel": "🏛️", "Museums & Churches": "🕍", "Riverfront/ Cruise": "🚢", 
+      "Urban Parks (Amusement)": "🎡", "Beaches": "🏖️", "Hill Station": "⛰️", 
+      "Forests & Natural Lakes": "🌲", "Wildlife Sanctuary": "🐾", "Mountain Hikes": "🥾" 
+    };
+
+    let greenTypes = types.filter(t => terrainRow[t] === 'Green');
+    const yellowTypes = types.filter(t => terrainRow[t] === 'Yellow');
+
+    // Rule: Limit green to 6
+    if (greenTypes.length > 6) greenTypes = greenTypes.slice(0, 6);
+
+    // Hexagonal Honeycomb Layout (Axial Coords - Optimized)
+    const ring1 = [
+      {q:1, r:0}, {q:0, r:1}, {q:-1, r:1},
+      {q:-1, r:0}, {q:0, r:-1}, {q:1, r:-1}
+    ];
+    // Use exact Ring 2 subset from Stay Matrix for parity
+    const ring2 = [
+      {q:2, r:0}, {q:1, r:1}, {q:0, r:2}, {q:-1, r:2}, {q:-2, r:2}, {q:-2, r:1},
+      {q:-2, r:0}, {q:-1, r:-1}, {q:0, r:-2}, {q:1, r:-2}, {q:2, r:-2}, {q:2, r:-1}
+    ];
+
+    const W_hex = 66; 
+    const H_hex = 76; 
+
+    const renderHex = (type, q, r, status, index) => {
+      const bubble = document.createElement('div');
+      bubble.className = `tm-bubble ${status.toLowerCase()}`;
+      bubble.innerHTML = `
+        <div class="tm-bubble-inner">
+          <span class="tm-bubble-icon">${icons[type]}</span>
+          <span class="tm-bubble-label">${type}</span>
+        </div>`;
+      
+      const px = W_hex * (q + r/2);
+      const py = H_hex * 0.75 * r;
+      bubble.style.left = `calc(50% + ${px}px)`;
+      bubble.style.top  = `calc(50% + ${py}px)`;
+      bubble.style.transform = 'translate(-50%, -50%)';
+      viz.appendChild(bubble);
+      setTimeout(() => bubble.classList.add('in'), 1200 + (index * 100));
+    };
+
+    greenTypes.forEach((type, i) => {
+      const pos = ring1[i % ring1.length];
+      renderHex(type, pos.q, pos.r, 'Green', i);
+    });
+
+    yellowTypes.forEach((type, i) => {
+      const pos = ring2[i % ring2.length];
+      renderHex(type, pos.q, pos.r, 'Yellow', i + greenTypes.length);
+    });
+  }
+
+  // Animate bars after result fades in
+  setTimeout(() => {
+    CATEGORIES.forEach(cat => {
+      const bar = document.getElementById('sbar-' + cat.id);
+      if (bar) bar.style.width = barData[cat.id] + '%';
+    });
+  }, 900);
+
+  confetti();
+
+}
+
+/* ── DEBUG AUTO-FILL ── */
+function debugAutoFill() {
+  // 1. Randomize dimension order
+  const ids = ORIGINAL_ORDER.map(c => c.id);
+  catSequence = ids.sort(() => Math.random() - 0.5);
+  
+  // 2. Finalize sequence (this sets up CATEGORIES and ALL_QUESTIONS)
+  finalizeSequence();
+  
+  // 3. For each category, randomize questions and fill answers
+  CATEGORIES.forEach((cat, ci) => {
+    // Randomize question sequence for this cat
+    const qis = cat.questions.map(q => ALL_QUESTIONS.findIndex(x => x.id === q.id));
+    const shuffledQis = [...qis].sort(() => Math.random() - 0.5);
+    
+    shuffledQis.forEach(gi => {
+      // Pick random answer (0, 1, or 2)
+      answers[gi] = Math.floor(Math.random() * 3);
+      
+      // Update UI state for this question (so the summary works)
+      const st = document.getElementById('st'+gi);
+      if (st) {
+        st.classList.add('answered');
+        document.getElementById('sdot'+gi).textContent = '✓';
+        const q = ALL_QUESTIONS[gi];
+        document.getElementById('schipicon'+gi).textContent = q.opts[answers[gi]].icon;
+        document.getElementById('schiptext'+gi).textContent = q.opts[answers[gi]].title;
+        document.getElementById('schip'+gi).classList.add('show');
+      }
+    });
+
+    // Mark category as complete
+    document.getElementById('catg-'+cat.id)?.classList.add('cat-complete');
+  });
+
+  // 4. Update progress bar
+  const done = answers.filter(a => a !== null).length;
+  document.getElementById('rpCount').textContent = done + ' / ' + TOTAL;
+  document.getElementById('rpFill').style.width = '100%';
+  document.getElementById('progText').textContent = done + ' of ' + TOTAL;
+  document.getElementById('progFill').style.width = '100%';
+
+  // 5. Hide intro/selector and show results
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('catSelector').style.display = 'none';
+  document.getElementById('main').classList.add('visible');
+  
+  // Clear any previous results
+  document.getElementById('smViz').innerHTML = '<div class="sm-center-hex"><div class="sm-center-hex-inner">👤</div></div>';
+  document.getElementById('tmViz').innerHTML = '<div class="tm-center-hex"><div class="tm-center-hex-inner">🗺️</div></div>';
+  
+  showResult();
+}
+
+/* ── START ── */
+/* ── START FLOW ── */
+function openSelector() {
+  renderCatSelector();
+  document.getElementById('intro').classList.add('out');
+  setTimeout(() => {
+    document.getElementById('intro').style.display = 'none';
+    document.getElementById('catSelector').classList.add('visible');
+  }, 700);
+}
+
+function renderCatSelector() {
+  const grid = document.getElementById('csGrid');
+  grid.innerHTML = '';
+  ORIGINAL_ORDER.forEach(cat => {
+    const card = document.createElement('div');
+    card.className = 'cs-card';
+    card.id = 'cscard-' + cat.id;
+    card.onclick = () => selectCategory(cat.id);
+    card.innerHTML = `
+      <div class="cs-card-num"></div>
+      <div class="cs-card-icon">${cat.icon}</div>
+      <div class="cs-card-label">${cat.label}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+let qPickSequence = [];
+
+function selectCategory(id) {
+  if (catSequence.includes(id)) return;
+  catSequence.push(id);
+  const card = document.getElementById('cscard-' + id);
+  card.classList.add('selected');
+  card.querySelector('.cs-card-num').textContent = catSequence.length;
+
+  if (catSequence.length === 4) {
+    setTimeout(finalizeSequence, 800);
+  }
+}
+
+function finalizeSequence() {
+  // Re-sort CATEGORIES based on picked order
+  const sorted = [];
+  catSequence.forEach(cid => {
+    sorted.push(ORIGINAL_ORDER.find(c => c.id === cid));
+  });
+  CATEGORIES = sorted;
+  
+  // Re-map ALL_QUESTIONS indices to match the new visual order
+  buildAllQuestions();
+  
+  document.getElementById('catSelector').classList.remove('visible');
+  setTimeout(() => {
+    document.getElementById('catSelector').style.display = 'none';
+    document.getElementById('main').classList.add('visible');
+    buildRail();
+    currentCatIdx = 0;
+    showQuestionHub();
+  }, 600);
+}
+
+function showQuestionHub() {
+  const cat = CATEGORIES[currentCatIdx];
+  if (!cat) return;
+
+  qPickSequence = [];
+  const oz = document.getElementById('optZone');
+  oz.style.display = 'none';
+  ['pqCat','pqLabel','pqTitle'].forEach(id => document.getElementById(id).classList.remove('in'));
+  document.getElementById('panelTopQ').textContent = 'Sequence Planning: ' + cat.label;
+
+  const hub = document.getElementById('qHub');
+  const grid = document.getElementById('qhGrid');
+  document.getElementById('qhTitle').innerHTML = `Pick the sequence for <em>${cat.label}</em>`;
+  
+  grid.innerHTML = '';
+  cat.questions.forEach((q, i) => {
+    const gi = ALL_QUESTIONS.findIndex(x => x.id === q.id);
+    const card = document.createElement('div');
+    card.className = 'qh-card';
+    card.id = 'qhcard-' + gi;
+    card.innerHTML = `
+      <div class="qh-card-num"></div>
+      <div class="qh-card-icon">${cat.icon}</div>
+      <div class="qh-card-label">${q.label}</div>
+    `;
+    card.onclick = () => selectQ(gi);
+    grid.appendChild(card);
+  });
+
+  hub.classList.add('visible');
+}
+
+function selectQ(gi) {
+  if (qPickSequence.includes(gi)) return;
+  qPickSequence.push(gi);
+  const card = document.getElementById('qhcard-' + gi);
+  card.classList.add('selected');
+  card.querySelector('.qh-card-num').textContent = qPickSequence.length;
+
+  if (qPickSequence.length === 3) {
+    setTimeout(() => {
+      document.getElementById('qHub').classList.remove('visible');
+      setTimeout(() => activateStation(qPickSequence[0]), 450);
+    }, 600);
+  }
+}
+
+function startQuiz() {
+  // Direct entry if needed, but we now use openSelector
+  openSelector();
+}
+
+/* ── CONFETTI ── */
+function confetti() {
+  const c=['#d4a843','#f0c96a','#ede8dc','#9e7a32','#c8a55a'];
+  for(let i=0;i<60;i++){
+    setTimeout(()=>{
+      const p=document.createElement('div');
+      const s=4+Math.random()*7;
+      p.style.cssText=`position:fixed;left:${Math.random()*100}vw;top:-10px;width:${s}px;height:${s}px;background:${c[~~(Math.random()*c.length)]};border-radius:${Math.random()>.5?'50%':'3px'};pointer-events:none;z-index:9998;`;
+      document.body.appendChild(p);
+      const tx=(Math.random()-.5)*240;
+      p.animate([
+        {transform:'translateY(0) rotate(0) translateX(0)',opacity:1},
+        {transform:`translateY(100vh) rotate(${Math.random()*700}deg) translateX(${tx}px)`,opacity:0}
+      ],{duration:1100+Math.random()*900,easing:'cubic-bezier(.1,.8,.3,1)',fill:'forwards'}).onfinish=()=>p.remove();
+    },i*20);
+  }
+}
+
+/* ── RESTART ── */
+function restart() {
+  answers = new Array(TOTAL).fill(null);
+  active = -1;
+  catSequence = [];
+  currentCatIdx = 0;
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('main').classList.remove('visible');
+  document.getElementById('qHub').classList.remove('visible');
+  document.getElementById('catSelector').style.display = 'flex';
+  document.getElementById('catSelector').classList.add('visible');
+  document.getElementById('optZone').style.display = 'none';
+  document.getElementById('panelTopQ').textContent = 'Choose a question →';
+  ['pqCat','pqLabel','pqTitle'].forEach(id => document.getElementById(id).classList.remove('in'));
+  document.getElementById('rpCount').textContent = '0 / ' + TOTAL;
+  document.getElementById('rpFill').style.width = '0%';
+  document.getElementById('progText').textContent = '0 of ' + TOTAL;
+  document.getElementById('progFill').style.width = '0%';
+  
+  // Reset Viz
+  document.getElementById('smViz').innerHTML = '<div class="sm-center-hex"><div class="sm-center-hex-inner">👤</div></div>';
+  document.getElementById('tmViz').innerHTML = '<div class="tm-center-hex"><div class="tm-center-hex-inner">🗺️</div></div>';
+  
+  renderCatSelector();
+}
+
+/* ── SHARE ── */
+function share() {
+  const p = computePersona();
+  const lines = CATEGORIES.map(cat =>
+    cat.label + ':\n' + cat.questions.map(q => {
+      const gi = ALL_QUESTIONS.findIndex(x => x.id === q.id);
+      return `  • ${q.label}: ${answers[gi] !== null ? q.opts[answers[gi]].title : '—'}`;
+    }).join('\n')
+  ).join('\n\n');
+  const txt = `My Travel DNA: "${p.name}"\n\n${lines}\n\nDiscover yours!`;
+  navigator.share
+    ? navigator.share({ title:'My Travel DNA', text:txt })
+    : (navigator.clipboard?.writeText(txt), alert('Copied to clipboard!'));
+}
+</script>
+</body>
+</html>
